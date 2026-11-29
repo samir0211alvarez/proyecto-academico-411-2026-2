@@ -1,5 +1,6 @@
 package com.uniajc.dao;
 
+import com.uniajc.modelo.GrupoDetalle;
 import com.uniajc.config.ConexionDatabase;
 import com.uniajc.modelo.Grupo;
 import java.sql.*;
@@ -89,5 +90,25 @@ public class GrupoDao {
                 return rs.next() ? Optional.of(mapearGrupo(rs)) : Optional.empty();
             }
         } catch (SQLException e) { throw new DaoException("Error al consultar grupo: " + e.getMessage(), e); }
+    }
+        public List<GrupoDetalle> listarDetalle() {
+        List<GrupoDetalle> lista = new ArrayList<>();
+        try (Connection c = ConexionDatabase.getConexion();
+             PreparedStatement ps = c.prepareStatement("SELECT * FROM fn_listar_grupos_detalle()");
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                lista.add(new GrupoDetalle(rs.getInt("id_grupo"), rs.getString("materia"),
+                        rs.getString("docente"), rs.getString("aula"), rs.getString("horario")));
+            }
+        } catch (SQLException e) { throw new DaoException("Error al listar detalle de grupos: " + e.getMessage(), e); }
+        return lista;
+    }
+
+    public double promedioGrupo(int idGrupo) {
+        try (Connection c = ConexionDatabase.getConexion();
+             PreparedStatement ps = c.prepareStatement("SELECT fn_promedio_grupo(?)")) {
+            ps.setInt(1, idGrupo);
+            try (ResultSet rs = ps.executeQuery()) { return rs.next() ? rs.getDouble(1) : 0; }
+        } catch (SQLException e) { throw new DaoException("Error al calcular promedio: " + e.getMessage(), e); }
     }
 }

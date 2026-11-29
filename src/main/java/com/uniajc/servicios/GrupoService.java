@@ -1,5 +1,6 @@
 package com.uniajc.servicios;
 
+import com.uniajc.modelo.GrupoDetalle;
 import com.uniajc.dao.DocenteDao;
 import com.uniajc.dao.GrupoDao;
 import com.uniajc.dao.InscripcionCursoDao;
@@ -7,6 +8,7 @@ import com.uniajc.dao.MateriaDao;
 import com.uniajc.modelo.Grupo;
 import java.util.List;
 import java.util.Optional;
+
 
 public class GrupoService {
     private final GrupoDao dao;
@@ -43,4 +45,6 @@ public class GrupoService {
         if (g.getAula() == null || g.getAula().isBlank()) throw new IllegalArgumentException("El aula es obligatoria.");
         if (g.getHorario() == null || g.getHorario().isBlank()) throw new IllegalArgumentException("El horario es obligatorio.");
     }
+        public List<GrupoDetalle> listarDetalle() { return dao.listarDetalle(); }
+    public double promedioGrupo(int idGrupo) { return dao.promedioGrupo(idGrupo); }
 }
